@@ -1,13 +1,11 @@
 /* KRILLION (fan-made) · hosting settings
  *
- * Leave this empty when the Bun server (krillion/_server.js) serves both the
- * game files and the multiplayer/AI endpoints (local play or a Bun host).
+ * This file points the static game at the hosted multiplayer + AI backend.
+ * The backend is the Freebuff Sites Worker (sites/worker.js) with D1 storage.
+ * It serves the game itself at https://krillion-ht8amj.freebuff.site, and the
+ * GitHub Pages copy uses it for lobbies (/api/mp) and AI checks (/api/grade).
  *
- * If you put the static game on GitHub Pages (or any static host) and run the
- * Bun server somewhere else, paste the server's public URL here. No trailing slash.
- * Example: window.KRILLION_BACKEND = 'https://krillion-demo.onrender.com';
- *
- * With no backend on GitHub Pages, the game is solo only: the friends button is
- * hidden and unknown answers fall back to the local answer card.
+ * Leave empty only when playing from the local Bun server (krillion/_server.js).
+ * No trailing slash.
  */
-window.KRILLION_BACKEND = '';
+window.KRILLION_BACKEND = 'https://krillion-ht8amj.freebuff.site';

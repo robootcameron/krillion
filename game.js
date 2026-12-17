@@ -1209,7 +1209,7 @@
     ws: null, code: null, playerId: null, name: '', joined: false, busy: false,
     hostId: null, players: [], phase: 'lobby', timeline: null,
     offset: 0, synced: false, qShown: -1, resumeAnswers: null,
-    hb: 0, reconnectTimer: 0, leaving: false, resuming: false,
+    hb: 0, reconnectTimer: 0, leaving: false, resuming: false, connSeq: 0,
     lastPreviewSec: -1, lastTickSec: -1
   };
 
@@ -1233,6 +1233,7 @@
   function mpDropSocket() {
     clearInterval(MP.hb); MP.hb = 0;
     clearTimeout(MP.reconnectTimer); MP.reconnectTimer = 0;
+    MP.connSeq = (MP.connSeq || 0) + 1;
     const ws = MP.ws;
     MP.ws = null;
     if (ws) {
@@ -1240,9 +1241,129 @@
       try { ws.close(); } catch (err) { /* ignore */ }
     }
   }
+  function mpProbeHttp() {
+    return fetch((BACKEND_BASE || '') + '/api/mp', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return !!(j && j.ok && j.transport === 'http'); })
+      .catch(function () { return false; });
+  }
+  // HTTP-polling transport for static hosts with a Worker backend (Freebuff Sites).
+  function mpConnectHttp(cb, seq) {
+    let closed = false, opened = false, pollTimer = 0;
+    function emit(m) {
+      if (closed || !sock.onmessage) return;
+      if (m && m.type === 'state' && m.phase === 'ended' && MP.phase === 'playing') {
+        m = { type: 'ended', players: m.players, now: m.now };
+      }
+      sock.onmessage({ data: JSON.stringify(m) });
+    }
+    function stop(notify) {
+      if (closed) return;
+      closed = true;
+      clearTimeout(pollTimer); pollTimer = 0;
+      sock.readyState = 3;
+      if (notify && sock.onclose) sock.onclose({});
+    }
+    const sock = {
+      readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null,
+      send: function (raw) {
+        if (closed) return;
+        let msg;
+        try { msg = JSON.parse(raw); } catch (err) { return; }
+        if (!msg || typeof msg.type !== 'string') return;
+        if (msg.type === 'ping') return;
+        const body = JSON.stringify({ msg: msg, code: MP.code, playerId: MP.playerId });
+        fetch((BACKEND_BASE || '') + '/api/mp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (closed) return;
+            const msgs = (data && data.messages) || [];
+            for (let i = 0; i < msgs.length; i++) { if (msgs[i] && msgs[i].now) { MP.offset = msgs[i].now - Date.now(); MP.synced = true; } }
+            for (let i = 0; i < msgs.length; i++) emit(msgs[i]);
+            if (opened) schedulePoll(350);
+          })
+          .catch(function () { if (opened && !closed) schedulePoll(1200); });
+      },
+      close: function () { stop(false); }
+    };
+    sock.onmessage = function (ev) {
+      if (MP.ws !== sock) return;
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (err) { return; }
+      mpOnMessage(msg);
+    };
+    sock.onclose = function () {
+      if (MP.ws !== sock) return;
+      clearInterval(MP.hb); MP.hb = 0;
+      MP.ws = null;
+      if (MP.leaving) return;
+      if (MP.joined) {
+        mpShowMsg('Connection lost. Reconnecting…');
+        clearTimeout(MP.reconnectTimer);
+        MP.reconnectTimer = setTimeout(function () {
+          if (!MP.joined || MP.ws) return;
+          mpConnect(function (ok) {
+            if (!ok) return;
+            mpSend({ type: 'resume', code: MP.code, playerId: MP.playerId });
+          });
+        }, 1800);
+      }
+    };
+    sock.onerror = function () {};
+    function schedulePoll(ms) {
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(pollOnce, ms);
+      MP.hb = pollTimer;
+    }
+    function pollOnce() {
+      if (closed) return;
+      if (!MP.code || !MP.playerId) { schedulePoll(500); return; }
+      const q = '?code=' + encodeURIComponent(MP.code) + '&playerId=' + encodeURIComponent(MP.playerId);
+      fetch((BACKEND_BASE || '') + '/api/mp' + q, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (closed) return;
+          const msgs = (data && data.messages) || [];
+          for (let i = 0; i < msgs.length; i++) { if (msgs[i] && msgs[i].now) { MP.offset = msgs[i].now - Date.now(); MP.synced = true; } }
+          for (let i = 0; i < msgs.length; i++) emit(msgs[i]);
+          if (data && data.gone) { stop(true); return; }
+          schedulePoll(900);
+        })
+        .catch(function () { if (!closed) schedulePoll(1500); });
+    }
+    MP.ws = sock;
+    fetch((BACKEND_BASE || '') + '/api/mp', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (closed || seq !== MP.connSeq) { stop(false); return; }
+        if (!(j && j.ok && j.transport === 'http')) { stop(false); if (cb) cb(false); return; }
+        opened = true;
+        sock.readyState = 1;
+        MP.hb = 0;
+        if (sock.onopen) sock.onopen({});
+        if (cb) cb(true);
+        schedulePoll(900);
+      })
+      .catch(function () {
+        if (closed) return;
+        stop(false);
+        if (cb) cb(false);
+      });
+  }
   function mpConnect(cb) {
     mpDropSocket();
     MP.leaving = false;
+    const seq = MP.connSeq;
+    const force = String(window.KRILLION_TRANSPORT || '').toLowerCase();
+    if (force === 'ws') { mpConnectWs(cb); return; }
+    if (force === 'http') { mpConnectHttp(cb, seq); return; }
+    mpProbeHttp().then(function (okHttp) {
+      if (seq !== MP.connSeq) return;
+      if (okHttp) mpConnectHttp(cb, seq);
+      else mpConnectWs(cb);
+    });
+  }
+  function mpConnectWs(cb) {
     let ws;
     let wsUrl;
     if (BACKEND_BASE) wsUrl = BACKEND_BASE.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:') + '/ws';
