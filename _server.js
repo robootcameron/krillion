@@ -302,13 +302,18 @@ function handleClose(ws) {
 }
 
 /* ================= AI answer judge ================= */
-// Uses a server-side key (never sent to the browser). Gemini with Google Search grounding is the default;
-// OpenAI Responses with web_search works too. If no key is set, /api/grade reports disabled.
+// Uses a server-side key (never sent to the browser). Groq (free plan, OpenAI-compatible) is the default;
+// Gemini with Google Search grounding and OpenAI Responses with web_search work too. If no key is set, /api/grade reports disabled.
 const TIER_PTS = [10, 15, 30, 60, 85, 100];
 const AI_CACHE_TTL = 24 * 60 * 60 * 1000;
 const AI = { provider: null, key: '', model: '', base: '' };
 (function initAi() {
-  if (process.env.GEMINI_API_KEY) {
+  if (process.env.GROQ_API_KEY) {
+    AI.provider = 'groq';
+    AI.key = process.env.GROQ_API_KEY.trim();
+    AI.model = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+    AI.base = (process.env.GROQ_API_BASE || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
+  } else if (process.env.GEMINI_API_KEY) {
     AI.provider = 'gemini';
     AI.key = process.env.GEMINI_API_KEY.trim();
     AI.model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -329,7 +334,7 @@ function aiNorm(s) {
 const AI_SYSTEM = [
   'You are the answer judge for KRILLION, a party guessing game.',
   'Players see a prompt (for example "Name a chemical element") and type one free-text answer.',
-  'Use Google Search to check facts and how common or rare that answer is as a reply to the prompt.',
+  'Use your knowledge to check the facts and how common or rare that answer is as a reply to the prompt.',
   'Decide two things:',
   '1) relevant: is the player answer a valid, real answer to the prompt? Accept unusual, informal, brand, character, translated or specific answers if they truly fit. Reject answers that are wrong, made up, gibberish, too vague ("thing", "stuff"), a different category, or a hateful slur.',
   '2) tier: how rare is this answer among people answering this prompt? Use this 6-tier scale:',
@@ -347,7 +352,7 @@ const AI_SYSTEM = [
 ].join('\n');
 
 function aiUserText(prompt, answer) {
-  return 'Prompt: "' + prompt + '"\nPlayer answer: "' + answer + '"\nSearch the web if useful, then judge this answer and reply with the JSON object only.';
+  return 'Prompt: "' + prompt + '"\nPlayer answer: "' + answer + '"\nJudge this answer carefully and reply with the JSON object only.';
 }
 
 function extractJson(text) {
@@ -388,7 +393,7 @@ async function gradeWithGemini(prompt, answer) {
   const data = await r.json().catch(() => null);
   if (!r.ok) {
     const em = data && data.error && data.error.message ? data.error.message : ('HTTP ' + r.status);
-    throw new Error('gemini: ' + em);
+    throw new Error('gemini: HTTP ' + r.status + ' ' + em);
   }
   let text = '';
   const cands = data && Array.isArray(data.candidates) ? data.candidates : [];
@@ -415,7 +420,7 @@ async function gradeWithOpenAi(prompt, answer) {
   const data = await r.json().catch(() => null);
   if (!r.ok) {
     const em = data && data.error && data.error.message ? data.error.message : ('HTTP ' + r.status);
-    throw new Error('openai: ' + em);
+    throw new Error('openai: HTTP ' + r.status + ' ' + em);
   }
   if (typeof data.output_text === 'string' && data.output_text) return data.output_text;
   let text = '';
@@ -427,8 +432,39 @@ async function gradeWithOpenAi(prompt, answer) {
   return text;
 }
 
+function aiMessageText(data) {
+  const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+  if (!msg) return '';
+  if (typeof msg.content === 'string') return msg.content;
+  if (Array.isArray(msg.content)) return msg.content.map((c) => (c && typeof c.text === 'string' ? c.text : '')).join('');
+  return '';
+}
+async function gradeWithGroq(prompt, answer) {
+  const body = {
+    model: AI.model,
+    messages: [
+      { role: 'system', content: AI_SYSTEM },
+      { role: 'user', content: aiUserText(prompt, answer) }
+    ],
+    temperature: 0.2
+  };
+  const r = await fetch(AI.base + '/chat/completions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + AI.key },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(14000)
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) {
+    const em = data && data.error && data.error.message ? data.error.message : ('HTTP ' + r.status);
+    throw new Error('groq: HTTP ' + r.status + ' ' + em);
+  }
+  return aiMessageText(data);
+}
 async function gradeWithAi(prompt, answer) {
-  const text = AI.provider === 'gemini' ? await gradeWithGemini(prompt, answer) : await gradeWithOpenAi(prompt, answer);
+  const text = AI.provider === 'gemini' ? await gradeWithGemini(prompt, answer)
+    : AI.provider === 'groq' ? await gradeWithGroq(prompt, answer)
+    : await gradeWithOpenAi(prompt, answer);
   const verdict = normalizeAiVerdict(extractJson(text), answer);
   if (!verdict) throw new Error('AI reply was not JSON: ' + String(text || '').replace(/\s+/g, ' ').slice(0, 140));
   return verdict;
@@ -446,6 +482,58 @@ function jsonResponse(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, corsHeaders()) });
 }
 
+/* ================= Wikipedia fallback (when the AI limit is reached) ================= */
+const WIKI_STOP = new Set(('name names a an the of with in on at to for and or that this give me one some any type kind thing things someone something you can your find list maybe not but is are be as by from its it').split(' '));
+const WIKI_API_BASE = process.env.WIKI_API_BASE || 'https://en.wikipedia.org/w/api.php';
+function wikiWords(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+function isAiLimitError(err) {
+  const m = String(err && err.message || err);
+  return /\b429\b|rate.?limit|too many requests|quota|exceeded|limit reached/i.test(m);
+}
+async function wikiFetch(url) {
+  return fetch(url, {
+    headers: { accept: 'application/json', 'user-agent': 'KrillionFanGame/1.0 (local dev)' },
+    signal: AbortSignal.timeout(8000)
+  });
+}
+async function gradeWithWikipedia(prompt, answer) {
+  const ansWords = wikiWords(answer);
+  if (!ansWords.length || String(answer).trim().length < 2) return null;
+  const kw = wikiWords(prompt).filter((w) => w.length >= 3 && !WIKI_STOP.has(w)).slice(0, 8);
+  if (!kw.length) return null;
+  const kwAlias = { movie: 'film', movies: 'film', film: 'movie', films: 'movie' };
+  const api = WIKI_API_BASE;
+  const url = api + '?action=query&generator=search&gsrsearch=' + encodeURIComponent(answer) + '&gsrlimit=5&prop=extracts|categories&exintro=1&explaintext=1&cllimit=20&format=json&formatversion=2';
+  let d = null, lastErr = null;
+  for (let i = 0; i < 2 && !d; i++) {
+    try {
+      const r = await wikiFetch(url);
+      if (r.ok) { d = await r.json().catch(() => null); break; }
+      lastErr = new Error('wikipedia search: HTTP ' + r.status);
+      if (r.status < 500 && r.status !== 429) break;
+    } catch (err) { lastErr = err; }
+  }
+  if (!d) throw lastErr || new Error('wikipedia search failed');
+  const pages = d && d.query && Array.isArray(d.query.pages) ? d.query.pages.slice() : [];
+  pages.sort((a, b) => (Number(a && a.index) || 999) - (Number(b && b.index) || 999));
+  const reject = { relevant: false, tier: -1, pts: 0, display: answer, reason: 'Not found as an answer on Wikipedia.' };
+  for (const page of pages) {
+    if (!page || !page.title) continue;
+    const titleWords = wikiWords(page.title);
+    if (!titleWords.length) continue;
+    const titleMatch = titleWords.every((w) => ansWords.includes(w)) || ansWords.every((w) => titleWords.includes(w));
+    if (!titleMatch) continue;
+    let text = String(page.title || '') + ' ' + String(page.extract || '');
+    for (const c of (Array.isArray(page.categories) ? page.categories : [])) text += ' ' + String(c && c.title || '');
+    const hay = new Set(wikiWords(text));
+    if (!kw.some((w) => hay.has(w) || (kwAlias[w] && hay.has(kwAlias[w])))) continue;
+    const display = String(page.title).replace(/\s*\([^)]*\)\s*$/, '').trim() || answer;
+    return { relevant: true, tier: 2, pts: 30, display: display, reason: 'Checked on Wikipedia (AI limit reached).' };
+  }
+  return reject;
+}
 async function handleGrade(req) {
   if (req.method === 'GET') {
     return jsonResponse({ ok: true, enabled: !!AI.provider, provider: AI.provider || null, model: AI.model || null });
@@ -458,7 +546,7 @@ async function handleGrade(req) {
   const answer = String(body && body.answer || '').replace(/\s+/g, ' ').trim().slice(0, 64);
   if (!prompt || !answer) return jsonResponse({ ok: false, error: 'Missing prompt or answer.' }, 400);
   if (!AI.provider) {
-    return jsonResponse({ ok: false, disabled: true, error: 'AI check is off. Add GEMINI_API_KEY or OPENAI_API_KEY to the server.' }, 503);
+    return jsonResponse({ ok: false, disabled: true, error: 'AI check is off. Add GROQ_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY to the server.' }, 503);
   }
   const key = promptId + '|' + aiNorm(answer);
   const hit = aiCache.get(key);
@@ -469,6 +557,12 @@ async function handleGrade(req) {
     aiCache.set(key, { ts: Date.now(), result });
     return jsonResponse(Object.assign({ ok: true, cached: false }, result));
   } catch (err) {
+    if (isAiLimitError(err)) {
+      try {
+        const verdict = await gradeWithWikipedia(prompt, answer);
+        if (verdict) return jsonResponse(Object.assign({ ok: true, cached: false, fallback: 'wikipedia' }, verdict));
+      } catch (e2) { console.log('[wiki] error: ' + (e2 && e2.message || e2)); }
+    }
     console.log('[ai] error: ' + (err && err.message || err));
     return jsonResponse({ ok: false, error: 'AI check failed. Try again.' }, 502);
   }
@@ -521,4 +615,4 @@ setInterval(() => {
 }, 60000);
 
 console.log('serving krillion on http://' + HOST + ':' + PORT + ' (multiplayer lobby: /ws, max ' + MAX_PLAYERS + ' players)');
-console.log('AI answer judge: ' + (AI.provider ? AI.provider + ' / ' + AI.model + ' (web search on)' : 'OFF - set GEMINI_API_KEY or OPENAI_API_KEY to turn it on'));
+console.log('AI answer judge: ' + (AI.provider ? AI.provider + ' / ' + AI.model : 'OFF - set GROQ_API_KEY (free), GEMINI_API_KEY or OPENAI_API_KEY to turn it on'));

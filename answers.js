@@ -72,6 +72,14 @@ window.KRILLION_BANK = {
       ['Mortadella', 'Nduja', 'Gorgonzola', 'Bresaola', 'Pear', 'Potato', 'Smoked salmon', 'Brie', 'Sweet potato', 'Apple', 'Avocado', 'Pancetta', 'Speck', 'Guanciale', 'Ricotta', 'Burrata', 'Camembert', 'Sauerkraut', 'Kimchi', 'Banana peppers', 'Buffalo chicken', 'Pulled pork'],
       ['Reindeer', 'Kangaroo', 'Bottarga', 'Lardo', 'Black garlic', 'Cricket', 'Haggis', 'Alligator', 'Wagyu', 'Caviar', 'Gold leaf', 'Escargot', 'Frog legs', 'Durian', 'Chocolate', 'Strawberries', 'Peanut butter', 'Ostrich', 'Venison']
     ]},
+    { id: 'dessert', pack: 'food', q: 'Name a dessert', tiers: [
+      ['Ice cream', 'Cake', 'Cookie', 'Brownie', 'Pie', ['Donut', 'Doughnut']],
+      ['Cheesecake', 'Cupcake', 'Chocolate cake', 'Apple pie', 'Pudding', 'Tiramisu', 'Custard', 'Mousse', 'Eclair', 'Macaron', 'Churros', 'Sundae', 'Gelato', 'Sorbet', 'Crumble', 'Trifle', 'Mochi', 'Waffle'],
+      ['Crème brûlée', 'Panna cotta', 'Baklava', 'Pavlova', 'Cannoli', 'Flan', 'Banoffee pie', 'Lava cake', 'Red velvet cake', 'Carrot cake', 'Lemon tart', 'Key lime pie', 'Bread pudding', 'Rice pudding', 'Profiteroles', 'Mille-feuille', 'Basque cheesecake', 'Pastel de nata', 'Gulab jamun', 'Black forest gateau', 'Sticky toffee pudding', 'Treacle tart', 'Peach cobbler', 'Jelly roll'],
+      ['Opera cake', 'Tarte tatin', 'Clafoutis', 'Madeleine', 'Financier', 'Baked Alaska', 'Croquembouche', 'Zabaglione', 'Bananas Foster', ['Knafeh', 'Kunafa'], 'Basbousa', 'Halo-halo', 'Bingsu', 'Tanghulu', 'Lamington', 'Sachertorte', 'Kouign-amann', 'Prinsesstårna', 'Paris-Brest', 'Religieuse', 'Kladdkaka', 'Torta caprese', 'Cassata', 'Eton mess', 'Sussex pond pudding'],
+      ['Tarte tropézienne', 'Bombe glacée', 'Peach Melba', 'Diplomat pudding', 'Zuccotto', "Ma'amoul", 'Kulfi', 'Falooda', 'Prekmurska gibanica', 'Kremšnita', 'Pão de ló', 'Tocino de cielo', 'Tarta de Santiago', 'Tres leches cake', 'Bienenstich', 'Dampfnudel', 'Kaiserschmarrn', 'Ras malai', 'Shrikhand', 'Sandesh', 'Mishti doi', 'Cendol', 'Ais kacang', 'Kue lapis', 'Klepon'],
+      ['Serradura', 'Bolo de bolacha', 'Cocada amarela', 'Chhena poda', 'Phirni', 'Sheer khurma', 'Es teler', 'Buko pandan', 'Oeufs à la neige', 'Île flottante', 'Puits d’amour', 'Omelette surprise', 'Khabeesa', 'Chakery', 'Sagu', 'Toucinho do céu', 'Pudim Abade de Priscos', 'Arroz doce', 'Tarta de la abuela']
+    ]},
 
     /* ================= ANIMALS ================= */
     { id: 'waterbird', pack: 'animals', q: 'Name a bird that lives in or by water', tiers: [
@@ -129,8 +137,24 @@ window.KRILLION_BANK = {
       ['Thorny devil', 'Sand cat', 'Sidewinder', 'Chuckwalla', 'Kit fox', 'Spadefoot toad'],
       ['Saiga antelope', 'Namib sand gecko', 'Palmato gecko', 'Shovel-snouted lizard', 'Golden mole', ['Camel spider', 'Solifugid']],
       ['Gundi', 'Rhim gazelle', 'Desert pupfish', "Cuvier's gazelle"]
+    ]},    { id: 'insect', pack: 'animals', q: 'Name an insect', tiers: [
+      ['Ant', 'Bee', 'Butterfly', 'Fly', 'Mosquito', 'Beetle'],
+      ['Wasp', 'Moth', 'Ladybug', 'Dragonfly', 'Grasshopper', 'Cricket', 'Cockroach', 'Bumblebee', 'Caterpillar', 'Termite', 'Firefly', 'Praying mantis', 'Hornet', 'Cicada', 'Aphid'],
+      ['Stick insect', 'Locust', 'Earwig', 'Weevil', 'Stink bug', 'June bug', 'Silverfish', 'Mayfly', 'Caddisfly', 'Lacewing', 'Katydid', 'Leafhopper', 'Planthopper', 'Treehopper', 'Froghopper', 'Water strider', 'Dung beetle', 'Scarab', 'Stag beetle', 'Monarch butterfly', 'Yellowjacket', 'Bullet ant', 'Assassin bug', 'Bedbug', 'Head louse', 'Flea', 'Mantis', 'Carpenter ant'],
+      ['Goliath beetle', 'Hercules beetle', 'Atlas moth', 'Luna moth', "Death's-head hawkmoth", 'Spotted lanternfly', 'Dobsonfly', 'Velvet ant', 'Fig wasp', 'Ichneumon wasp', 'Tarantula hawk', 'Honeypot ant', 'Army ant', 'Leafcutter ant', 'Carpenter bee', 'Orchid bee', 'Sweat bee', 'Hoverfly', 'Robber fly', 'Bee fly', 'Scorpionfly', 'Snakefly', 'Stonefly', 'Booklouse', 'Barklouse', 'Thrips', 'Giant water bug', 'Tsetse fly', 'Botfly', 'Cuckoo wasp', 'Jewel wasp', 'Emerald cockroach wasp', 'Giant silk moth', 'Comet moth', 'Madagascan moon moth'],
+      ['Giraffe weevil', 'Picasso bug', 'Thorn bug', "Devil's flower mantis", 'Orchid mantis', 'Spiny flower mantis', 'Hercules moth', 'White witch moth', 'Bocydium globulare', 'Exploding ant', 'Turtle ant', 'Cicada killer', 'Giant ichneumon wasp', 'Sabre wasp', 'Panda ant', 'Blue morpho', 'Peacock butterfly', 'Hickory horned devil', 'Saddleback caterpillar', 'Io moth', 'Rosy maple moth', 'Puss moth', 'Dragon mantis', "Devil's coach horse"],
+      ["Wallace's giant bee", 'Titan beetle', 'Giant burrowing cockroach', 'Little Barrier Island giant weta', 'Cook Strait giant weta', 'Sia ferox', 'Giant palo verde beetle', 'Mormon cricket', 'Umbonia crassicornis', 'Camponotus saundersi', 'Cephalotes atratus', 'Euderus set', 'Dinocampus coccinellae', 'Glyptapanteles']
     ]},
+
     /* ================= WORLD & PLACES ================= */
+    { id: 'desertworld', pack: 'world', q: 'Name a desert', tiers: [
+      ['Sahara', 'Gobi', 'Mojave', 'Kalahari', 'Sonoran', 'Arabian'],
+      ['Atacama', 'Thar', 'Namib', 'Syrian', 'Patagonian', 'Great Victoria', 'Great Sandy', 'Chihuahuan', 'Taklamakan', ['Rub al Khali', "Rub' al Khali", 'Empty Quarter'], 'Great Basin', 'Karakum', 'Kyzylkum'],
+      ['Dasht-e Kavir', 'Dasht-e Lut', 'Lut Desert', 'Badain Jaran', 'Tengger', 'Simpson', 'Gibson', 'Tanami', 'Colorado Desert', 'Baja California desert', 'Sechura', 'Monte', 'Registan', 'Thal', 'Chalbi', 'Danakil', 'Nubian', 'Libyan Desert', 'Eastern Desert', 'Ogaden', 'Kgalagadi', 'Karoo', 'Ustyurt', 'Saryesik-Atyrau', 'Muyunkum', 'Ténéré'],
+      ['White Sands', 'Black Rock Desert', 'Alvord', 'Carcross', 'Lençóis Maranhenses', 'Sossusvlei', 'Ferlo', 'Bayuda', 'Richtersveld', 'Sperrgebiet', 'Dasht-e Margo', 'Kharan', 'Lop Desert', 'Kumtag', 'Hami', 'Gurbantünggüt', 'Mu Us', 'Horqin', 'Kubuqi', 'Ulan Buh', 'Qaidam', 'Ordos', 'Dzungaria', 'Moyynkum', 'Taukum', 'Cholistan'],
+      ['Arava', 'Judean Desert', 'Sinai', 'Negev', 'Sistan', 'Tanezrouft', 'Erg Chebbi', 'Erg Chigaga', 'Grand Erg Oriental', 'Grand Erg Occidental', 'Idehan Ubari', 'Murzuq', 'Jufra', 'Kufra', 'Rig-e Jenn', 'Hamada el Hamra', 'Rebiana', 'Selima', 'La Guajira', 'Puna de Atacama', 'Hamada de Tinrhert', 'Tademait', 'Tidikelt'],
+      ['Aral Karakum', 'Arys Karakum', 'Pribalkhash', 'Sarygamysh', 'Dasht-e Khash', 'Dasht-e Naomid', 'Erg Iguidi', 'Erg Raoui', 'Erg Berabish', 'Erg Sheren', 'Azaouad', 'Sahara el Beyda', 'Hamada al-Hamra', 'Serir']
+    ]},
     { id: 'eu', pack: 'world', q: 'Name a country in Europe', tiers: [
       ['France', 'Germany', 'Italy', 'Spain', 'United Kingdom', 'Portugal'],
       ['Greece', 'Netherlands', 'Sweden', 'Norway', 'Poland', 'Ireland', 'Ukraine', 'Russia'],
@@ -244,7 +268,15 @@ window.KRILLION_BANK = {
       ['Anglerfish', ['Angler fish'], 'Jellyfish', 'Firefly squid', ['Glow worm', 'Glowworm'], ['Phosphorescent plankton', 'Bioluminescent plankton'], 'Aurora', 'Northern lights', 'Welding arc', 'Fiber optic cable', 'Glow in the dark paint'],
       ['Foxfire', 'Railroad worm', "Jack-o'-lantern mushroom", 'Bioluminescent bacteria', 'Lanternfish', 'Dinoflagellate', 'Arc lamp', 'Mercury vapor lamp', 'Sodium lamp', 'Glow-in-the-dark stars'],
       ['Crystal jelly', 'Sea firefly', 'Pholas dactylus', 'Pyrophorus', 'Latia neritoides', 'Cherenkov radiation']
+    ]},    { id: 'constellation', pack: 'science', q: 'Name a constellation', tiers: [
+      ['Orion', 'Ursa Major', 'Cassiopeia', 'Leo', 'Taurus', 'Scorpius'],
+      ['Gemini', 'Virgo', 'Libra', 'Sagittarius', 'Aquarius', 'Pisces', 'Cancer', 'Aries', 'Capricorn', 'Canis Major', 'Cygnus', 'Pegasus', 'Ursa Minor', 'Draco'],
+      ['Andromeda', 'Perseus', 'Lyra', 'Aquila', 'Centaurus', 'Crux', 'Carina', 'Boötes', 'Hercules', 'Ophiuchus', 'Cetus', 'Hydra', 'Canis Minor', 'Auriga', 'Phoenix', 'Pavo', 'Grus', 'Tucana'],
+      ['Serpens', 'Lepus', 'Corvus', 'Crater', 'Corona Borealis', 'Delphinus', 'Sagitta', 'Vulpecula', 'Lacerta', 'Cepheus', 'Camelopardalis', 'Lynx', 'Triangulum', 'Coma Berenices', 'Canes Venatici', 'Vela', 'Puppis', 'Columba'],
+      ['Monoceros', 'Triangulum Australe', 'Circinus', 'Norma', 'Ara', 'Telescopium', 'Indus', 'Microscopium', 'Sculptor', 'Fornax', 'Caelum', 'Horologium', 'Reticulum', 'Dorado', 'Volans', 'Musca'],
+      ['Chamaeleon', 'Apus', 'Octans', 'Mensa', 'Equuleus', 'Antlia', 'Pyxis', 'Pictor', 'Scutum', 'Leo Minor', 'Corona Australis', 'Serpens Cauda', 'Serpens Caput']
     ]},
+
     /* ================= SCREENS & SONGS ================= */
     { id: 'pixar', pack: 'screens', q: 'Name a Pixar film', tiers: [
       ['Toy Story', 'Finding Nemo', 'Cars', 'Up', 'Monsters Inc', 'Inside Out'],
@@ -301,6 +333,14 @@ window.KRILLION_BANK = {
       ['Arrested Development', '30 Rock', 'Malcolm in the Middle', 'The IT Crowd', "Schitt's Creek", 'Ted Lasso', 'Superstore', 'The Good Place', 'Curb Your Enthusiasm', 'Veep', 'Silicon Valley', 'Barry', 'Atlanta', 'Fleabag', 'Derry Girls', 'The Inbetweeners', 'Gavin & Stacey', 'Outnumbered', 'The Vicar of Dibley', 'Blackadder', 'Yes Minister', 'The Young Ones', 'Bottom', 'Father Ted', 'Moone Boy', 'The Royle Family', 'Phoenix Nights', "I'm Alan Partridge", 'Still Game', "Mrs. Brown's Boys", "Kim's Convenience", 'Trailer Park Boys', 'Letterkenny', 'Corner Gas', 'Abbott Elementary', 'Ghosts', 'What We Do in the Shadows', 'Our Flag Means Death', 'Only Murders in the Building', 'Shrinking', 'Hacks', 'The Marvelous Mrs. Maisel', 'Reservation Dogs', 'Master of None', 'Catastrophe', 'Episodes', 'Extras', 'The Thick of It'],
       ['Peep Show', 'Black Books', 'Spaced', 'Flight of the Conchords', 'Party Down', 'Better Off Ted', 'Fawlty Towers', 'Only Fools and Horses', 'Summer Heights High', "Garth Marenghi's Darkplace", 'Look Around You', 'Snuff Box', 'The Mighty Boosh', 'Nathan Barley', 'Big Train', 'Green Wing', 'The League of Gentlemen', 'Psychoville', 'Inside No. 9', 'Toast of London'],
       ['Police Squad!', 'Sledge Hammer!', 'Get a Life', "Hi Honey, I'm Home!", 'Woops!', 'The Larry Sanders Show', 'Soap', 'Bosom Buddies', 'Angie', 'It’s a Living']
+    ]},
+    { id: 'villain', pack: 'screens', q: 'Name a movie villain', tiers: [
+      ['Darth Vader', 'Joker', 'Thanos', 'Voldemort', 'Loki', 'Scar'],
+      ['Hannibal Lecter', 'Gollum', 'Sauron', 'Darth Maul', 'Kylo Ren', 'The Grinch', 'Cruella de Vil', 'Maleficent', 'Magneto', 'Lex Luthor', 'Bane', 'Lord Farquaad', 'Ursula', 'Captain Hook', 'Jafar', 'Gaston', 'Agent Smith'],
+      ['Saruman', 'Palpatine', 'Darth Sidious', 'Two-Face', 'The Penguin', 'Riddler', 'Green Goblin', 'Doc Ock', 'Doctor Octopus', 'Venom', 'Carnage', 'Red Skull', 'Killmonger', 'Hela', 'General Zod', 'Khan Noonien Singh', 'Hans Gruber', 'Norman Bates', 'Jack Torrance', 'Freddy Krueger', 'Jason Voorhees', 'Michael Myers', 'Pennywise', 'Chucky', 'Leatherface', 'Ghostface', 'Jigsaw', 'Anton Chigurh', 'Alex DeLarge', 'HAL 9000', 'Nurse Ratched', 'Biff Tannen', 'Mr. Potter', 'Syndrome', 'Lotso', 'Randall Boggs'],
+      ['Keyser Söze', 'Pinhead', 'Candyman', 'Jabba the Hutt', 'Grand Moff Tarkin', 'Boba Fett', 'Count Dooku', 'General Grievous', 'Orson Krennic', 'Grand Admiral Thrawn', 'Mystique', 'Sabretooth', 'Sinestro', 'Reverse-Flash', "Ra's al Ghul", 'Scarecrow', 'Mr. Freeze', 'Poison Ivy', 'Clayface', 'Black Mask', 'Deadshot', 'Doctor Doom', 'Galactus', 'Ozymandias', 'Frank Booth', 'Annie Wilkes', 'Buffalo Bill', 'Clarence Boddicker', 'The Kurgan', 'Shao Kahn', 'M. Bison', 'Immortan Joe', 'Lord Humungus', 'Top Dollar'],
+      ['Baron Harkonnen', 'Max Cady', 'Bill the Butcher', 'Angel Eyes', 'Noah Cross', 'Tommy DeVito', 'Mr. Blonde', 'Ordell Robbie', 'John Ryder', 'Harry Powell', 'Drexl Spivey', 'Stansfield', 'Zorg', 'Dr. Szell', 'Christian Szell', 'Liberty Valance', 'Bobby Peru'],
+      ['Dr. Caligari', 'Count Orlok', 'Dr. Mabuse', 'Fantômas', 'Irma Vep', 'Vincenzo Coccotti', 'Gaear Grimsrud', 'Dr. Phibes', 'Fu Manchu', 'Ming the Merciless', 'Ernst Stavro Blofeld', 'Auric Goldfinger', 'Dr. No', 'Emilio Largo']
     ]},
 
     /* ================= EVERYDAY & PLAY ================= */
@@ -359,6 +399,14 @@ window.KRILLION_BANK = {
       ['Train strike', 'Roadworks', 'Wrong address', 'Took the wrong exit', 'Fog at the airport', 'Car accident', 'Road closed', 'Bridge was up', 'Train cancelled', 'Meeting ran late', 'Lost in the parking lot', 'Forgot to charge the car', 'Wrong train'],
       ['Volcano ash cloud', 'Passport expired', 'Lost in a corn maze', 'Cow on the road', 'Wrong time zone', 'Slept through the stop', 'Train derailed', 'Flooding', 'Snowed in', 'Left my ticket at home', 'Herd of sheep on the road', 'Icy runway'],
       ['Bee in the car', 'Ski lift broke down', 'Missed the ferry', 'Locked in the bathroom', 'Waited for a hedgehog to cross', 'Kidnapped by pirates', 'Bumped into the Queen']
+    ]},
+    { id: 'subject', pack: 'play', q: 'Name a school subject', tiers: [
+      ['Math', 'Mathematics', 'English', 'Science', 'History', 'Art'],
+      ['Geography', 'Biology', 'Chemistry', 'Physics', 'Music', ['Physical education', 'PE'], 'Spanish', 'French', 'Computer science', 'Social studies'],
+      ['Algebra', 'Geometry', 'Calculus', 'Economics', 'Literature', 'Drama', 'Business', 'Statistics', 'German', 'Latin', 'Government', 'Civics', 'Health', 'Cooking', 'Home economics', 'Creative writing', 'Photography', 'Graphic design', 'Woodwork', 'Metalwork', 'Robotics', 'Engineering', 'Accounting', 'Law', 'Psychology', 'Philosophy'],
+      ['Astronomy', 'Geology', 'Anatomy', 'Environmental science', 'Mandarin', 'Japanese', 'Arabic', 'Russian', 'Italian', 'Trigonometry', 'Organic chemistry', 'Macroeconomics', 'Microeconomics', 'Anthropology', 'Sociology', 'Archaeology', 'Linguistics', 'Theology', 'Marine biology', 'Genetics', 'Zoology', 'Botany', 'Ecology', 'Ethics', 'Rhetoric', 'Number theory', 'Comparative literature', 'Constitutional law', 'Pharmacology', 'Meteorology', 'Oceanography', 'Physical therapy', 'Sports science', 'Media studies', 'Film studies', 'Political science', 'International relations'],
+      ['Astrophysics', 'Biochemistry', 'Neuroscience', 'Quantum mechanics', 'Thermodynamics', 'Topology', 'Abstract algebra', 'Real analysis', 'Complex analysis', 'Differential equations', 'Linear algebra', 'Probability theory', 'Actuarial science', 'Econometrics', 'Criminology', 'Demography', 'Cartography', 'Paleontology', 'Entomology', 'Ornithology', 'Herpetology', 'Mycology', 'Microbiology', 'Immunology', 'Virology', 'Histology', 'Embryology', 'Pathology', 'Radiology', 'Pharmacy', 'Dentistry', 'Veterinary science', 'Architecture', 'Civil engineering', 'Mechanical engineering', 'Electrical engineering', 'Chemical engineering', 'Aerospace engineering', 'Music theory', 'Art history', 'Classical studies', 'Egyptology', 'Medieval studies', 'Gender studies', 'Eastern philosophy'],
+      ['Papyrology', 'Codicology', 'Sigillography', 'Epigraphy', 'Paleography', 'Diplomatics', 'Numismatics', 'Sphragistics', 'Oenology', 'Myrmecology', 'Conchology', 'Dendrochronology', 'Pomology', 'Agrostology', 'Bryology', 'Pteridology', 'Ichthyology', 'Malacology', 'Arachnology', 'Carcinology', 'Cetology', 'Speleology', 'Glaciology', 'Pedology', 'Thanatology', 'Assyriology', 'Ethnomusicology', 'Psycholinguistics', 'Sociobiology', 'Biomechanics', 'Bioinformatics', 'Neuroendocrinology', 'Paleoclimatology', 'Geomorphology', 'Mineralogy', 'Petrology', 'Stratigraphy', 'Volcanology', 'Seismology', 'Hydrology']
     ]}
   ]
 };

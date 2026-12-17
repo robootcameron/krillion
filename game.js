@@ -626,7 +626,7 @@
         '<small>' + n + ' prompts · play 7 ▸</small></button>';
     }).join('');
     openModal('packs', panelWrap('THEMED PACKS', 'Pick a world, dive in',
-      '<p>Every pack has 7 prompts. A pack round takes all 7, shuffled. Free and unlimited: it never touches your daily dive or streak.</p>' +
+      '<p>Every pack has a pool of prompts. A pack round takes 7 at random, shuffled. Free and unlimited: it never touches your daily dive or streak.</p>' +
       '<div class="grid-cards">' + tiles + '</div>'
     ));
   }
@@ -756,6 +756,7 @@
     qCat.textContent = pk ? pk.name.toUpperCase() : '';
     qText.textContent = p.q;
     qMsg.textContent = '';
+    qMsg.classList.remove('thinking');
     game.phase = 'preview';
     game.previewLeft = 3;
     game.timeLeft = 25;
@@ -822,7 +823,8 @@
     const seq = ++aiCheckSeq;
     game.aiPending = true;
     setAiBusy(true);
-    qMsg.textContent = '\u2726 AI is checking \u201c' + raw + '\u201d on the web\u2026';
+    qMsg.textContent = '\u2726 AI is checking \u201c' + raw + '\u201d\u2026';
+    qMsg.classList.add('thinking');
     fetch(BACKEND_BASE + '/api/grade', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -833,12 +835,13 @@
       if (seq !== aiCheckSeq || !game || game.phase !== 'answer' || game.qIndex !== qIdx) return;
       game.aiPending = false;
       setAiBusy(false);
+      qMsg.classList.remove('thinking');
       const data = out.data || {};
       if (out.status === 200 && data.ok) {
         if (data.relevant) {
           applyAnswer({ given: raw, tier: data.tier, pts: data.pts, fixed: false, display: data.display || raw, ai: true, reason: data.reason || '' });
         } else {
-          const why = data.reason ? 'AI checked the web: ' + data.reason : 'AI checked the web and that answer does not fit.';
+          const why = data.reason ? 'AI check: ' + data.reason : 'AI check: that answer does not fit.';
           wrongAnswer(why + ' Try another answer.', suggestion);
         }
         return;
@@ -853,12 +856,14 @@
       if (seq !== aiCheckSeq || !game || game.phase !== 'answer' || game.qIndex !== qIdx) return;
       game.aiPending = false;
       setAiBusy(false);
+      qMsg.classList.remove('thinking');
       wrongAnswer('Could not reach the AI check. Try another answer.', suggestion);
     });
   }
 
   function wrongAnswer(msg, suggestion) {
     Sound.bad();
+    qMsg.classList.remove('thinking');
     qMsg.innerHTML = esc(msg) + (suggestion
       ? ' <button type="button" class="suggest-btn" data-suggest="' + esc(suggestion.display) + '">USE “' + esc(suggestion.display) + '” ▸</button>'
       : '');
@@ -901,6 +906,7 @@
     answerForm.hidden = true;
     timerWrap.hidden = true;
     qMsg.textContent = '';
+    qMsg.classList.remove('thinking');
     promptCardEl.hidden = true;
     dockEl.hidden = true;
     gameEl.classList.add('reveal');
@@ -912,7 +918,7 @@
     setLadder(t);
     let note = '';
     if (fixedDisplay) note = '<div class="tfix">\u270e auto-corrected \u201c' + esc(result.given) + '\u201d</div>';
-    else if (result.ai) note = '<div class="tfix ai">\u2726 AI-checked on the web' + (result.reason ? ' \u00b7 ' + esc(result.reason) : '') + '</div>';
+    else if (result.ai) note = '<div class="tfix ai">\u2726 AI-checked' + (result.reason ? ' \u00b7 ' + esc(result.reason) : '') + '</div>';
     resAnswer.innerHTML = '\u201c<b>' + esc(shown) + '</b>\u201d' + note;
     resBlurb.textContent = tier.blurb;
     resGain.textContent = 'sink ' + fmt(pts * 10) + ' m';
@@ -949,6 +955,7 @@
     answerForm.hidden = true;
     timerWrap.hidden = true;
     qMsg.textContent = '';
+    qMsg.classList.remove('thinking');
     promptCardEl.hidden = true;
     dockEl.hidden = true;
     gameEl.classList.add('reveal');
@@ -1737,6 +1744,7 @@
     qCat.textContent = pk ? pk.name.toUpperCase() : '';
     qText.textContent = p.q;
     qMsg.textContent = '';
+    qMsg.classList.remove('thinking');
     game.phase = 'mp-setup';
     game.timeLeft = (MP.timeline ? MP.timeline.qMs : 25000) / 1000;
     qPreview.hidden = false;
@@ -1772,6 +1780,7 @@
     answerForm.hidden = true;
     timerWrap.hidden = true;
     qMsg.textContent = '';
+    qMsg.classList.remove('thinking');
     promptCardEl.hidden = true;
     dockEl.hidden = true;
     gameEl.classList.add('reveal');
