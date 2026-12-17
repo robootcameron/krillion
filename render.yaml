@@ -1,0 +1,17 @@
+# Render Blueprint: one web service that runs the game + lobbies + AI answer check.
+# Use: Render dashboard -> New -> Blueprint -> pick the robootcameron/krillion repo.
+services:
+  - type: web
+    name: krillion
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      # Optional: paste a free Gemini key (https://aistudio.google.com/apikey).
+      # Leave empty to keep lobbies on and AI answer checks off.
+      - key: GEMINI_API_KEY
+        sync: false
