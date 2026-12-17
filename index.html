@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#050a14" />
+  <title>Krillion · the daily dive (fan-made)</title>
+  <meta name="description" content="A fan-made daily deep-sea guessing game. Name one answer per prompt. Rare answers sink you deeper." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050a14'/%3E%3Crect x='6' y='13' width='14' height='7' fill='%23ff5d8f'/%3E%3Crect x='20' y='9' width='7' height='13' fill='%23ff5d8f'/%3E%3Ccircle cx='24' cy='15' r='2' fill='%23050a14'/%3E%3Crect x='2' y='11' width='4' height='2' fill='%23ff8fb2'/%3E%3Crect x='2' y='19' width='4' height='2' fill='%23ff8fb2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-screen="landing">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <button id="menuBtn" class="sq-btn" type="button" aria-label="Open menu" title="Menu">
+      <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><rect x="0" y="0" width="16" height="2" fill="currentColor"/><rect x="0" y="5" width="16" height="2" fill="currentColor"/><rect x="0" y="10" width="16" height="2" fill="currentColor"/></svg>
+    </button>
+    <div class="top-right">
+      <button id="soundBtn" class="sq-btn" type="button" aria-pressed="true" aria-label="Toggle sound" title="Sound on">
+        <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><rect x="0" y="4" width="3" height="4" fill="currentColor"/><rect x="3" y="3" width="2" height="6" fill="currentColor"/><rect x="5" y="2" width="2" height="8" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/><rect x="11" y="2" width="2" height="2" fill="currentColor"/><rect x="13" y="4" width="2" height="4" fill="currentColor"/><rect x="11" y="8" width="2" height="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== LANDING ===== -->
+  <main id="landing" class="screen">
+    <div class="hero">
+      <h1 class="wordmark" id="wordmark">KRILLION</h1>
+      <p class="tagline">THE DAILY DIVE</p>
+      <p class="subline">7 prompts · 25 seconds each · rarer answers sink deeper</p>
+    </div>
+
+    <div class="krill-bubble" id="krillBubble" aria-hidden="true">krill blub!</div>
+
+    <div class="intro">
+      <div class="intro-inner">
+        <button id="howBtn" class="howto-btn" type="button">HOW TO PLAY</button>
+        <p id="dailyNote" class="daily-note" hidden></p>
+        <button id="dailyBtn" class="btn-descent" type="button">▼ BEGIN DESCENT ▼</button>
+        <button id="mpBtn" class="btn-mp" type="button">⚑ DIVE WITH FRIENDS <small>JOIN CODE · MAX 5</small></button>
+        <div class="intro-meta">
+          <span class="hero-chip" id="diveChip">dive #1</span>
+          <div class="meta-links">
+            <button id="archiveBtn" class="btn-foot" type="button">ARCHIVE ⟲</button>
+            <button id="packsBtn" class="btn-foot" type="button">THEMED PACKS</button>
+            <button id="freeBtn" class="btn-foot" type="button">UNLIMITED ∞</button>
+          </div>
+        </div>
+        <p class="hero-foot" id="nextDive">next dive in --:--:--</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== GAME ===== -->
+  <section id="game" class="screen" hidden>
+    <div class="hud">
+      <div class="pod pod-depth">
+        <div class="pod-label">DEPTH</div>
+        <div class="pod-num"><span id="depthVal">0</span><small>m</small></div>
+      </div>
+      <div class="hud-mid">
+        <div class="pips" id="pips" aria-hidden="true"></div>
+        <div class="prompt-count" id="qCount">PROMPT 1 OF 7</div>
+      </div>
+      <div class="pod pod-score">
+        <div class="pod-label">SCORE</div>
+        <div class="pod-num"><span id="scoreVal">0</span></div>
+      </div>
+    </div>
+
+    <div id="ambient" aria-hidden="true"></div>
+
+    <div id="ruler" aria-hidden="true">
+      <div id="rulerTrack"></div>
+      <div id="rulerCaret"><span>YOU</span><i></i></div>
+    </div>
+
+    <div id="zoneBanner" aria-live="polite"></div>
+
+    <span id="modeLabel" hidden></span>
+    <span id="zoneName" hidden></span>
+    <div class="score-track" hidden><div class="score-fill" id="scoreFill"></div></div>
+
+    <div id="promptCard" class="card">
+      <div class="q-top">
+        <span class="card-count" id="qCountCard">PROMPT 1 OF 7</span>
+        <span id="qCat" class="q-cat"></span>
+      </div>
+      <h2 id="qText" class="q-text">…</h2>
+      <p class="card-hint">▼ &nbsp;rarer answers sink deeper&nbsp; ▼</p>
+    </div>
+
+    <div id="qResult" class="landed" hidden>
+      <div class="landed-icon" aria-hidden="true">
+        <svg viewBox="0 0 62 62" width="62" height="62" fill="none">
+          <circle cx="31" cy="31" r="17" fill="rgba(77,227,255,0.10)" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="31" cy="31" r="11" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>
+          <circle cx="45" cy="15" r="5" stroke="currentColor" stroke-width="2"/>
+          <circle cx="17" cy="47" r="4" stroke="currentColor" stroke-width="2"/>
+          <circle cx="38" cy="30" r="2.5" fill="currentColor"/>
+          <circle cx="25" cy="35" r="2" fill="currentColor" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="tname" id="resTier">RARE</div>
+      <div class="tans" id="resAnswer"></div>
+      <div class="tpts"><span id="resPts">+60 pts</span><span class="sep"> · </span><span id="resGain">sink 600 m</span></div>
+      <div class="tsub" id="resBlurb"></div>
+      <div class="res-ladder" id="resLadder" aria-hidden="true"></div>
+      <div class="tsub" id="resTotal" hidden></div>
+      <div class="tsub mp-next" id="mpNext" hidden></div>
+      <button id="continueBtn" class="btn-descent btn-continue" type="button" hidden>DESCEND ▼</button>
+    </div>
+
+    <div id="mpBar" class="mp-bar" hidden aria-live="polite"></div>
+
+    <div id="dock" class="dock">
+      <div id="qPreview" class="preview-pill"><span aria-hidden="true">···</span>&nbsp; descending · the clock starts in <b id="previewNum">3</b></div>
+      <p class="q-msg" id="qMsg" role="status"></p>
+      <div class="dock-inner">
+        <div id="timerWrap" class="sonar" hidden aria-hidden="true">
+          <span class="sweep"></span>
+          <span class="time-digits" id="timerNum">25</span>
+        </div>
+        <form id="answerForm" class="input-col" hidden autocomplete="off">
+          <div class="input-row">
+            <div class="input-wrap">
+              <input id="answerInput" class="answer-input" type="text" maxlength="64" placeholder="type one answer…" aria-label="Your answer"
+                     autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" />
+              <div class="fuse"><div class="fuse-fill" id="timerBar"></div></div>
+            </div>
+            <button id="submitBtn" class="btn-dive" type="submit">DIVE</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MULTIPLAYER LOBBY ===== -->
+  <section id="lobby" class="screen" hidden>
+    <div class="lobby-wrap">
+      <div class="lobby-panel">
+        <div id="mpEntry">
+          <p class="panel-kicker">MULTIPLAYER · UP TO 5 DIVERS</p>
+          <h2 class="panel-title">Dive with friends</h2>
+          <p class="dim lobby-tip">Same 7 prompts at the same time. Each diver answers on their own screen. Rarer answers still sink deeper.</p>
+          <label class="mp-label" for="mpName">YOUR NAME</label>
+          <input id="mpName" class="mp-input" type="text" maxlength="14" placeholder="diver" autocomplete="off" autocapitalize="words" spellcheck="false" />
+          <button id="mpCreate" class="btn-descent mp-create" type="button">CREATE LOBBY</button>
+          <div class="mp-or"><span>OR JOIN WITH A CODE</span></div>
+          <form id="mpJoinForm" class="mp-join" autocomplete="off">
+            <input id="mpCode" class="mp-input mp-code" type="text" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Lobby join code" />
+            <button id="mpJoin" class="btn-mp-go" type="submit">JOIN ▸</button>
+          </form>
+          <p id="mpEntryMsg" class="mp-msg" role="status"></p>
+          <div class="btn-row"><button id="mpBack" class="btn" type="button">← BACK</button></div>
+        </div>
+
+        <div id="mpRoom" hidden>
+          <p class="panel-kicker" id="mpRoomKicker">LOBBY</p>
+          <div class="mp-code-row">
+            <div>
+              <span class="mp-code-label">JOIN CODE</span>
+              <b id="mpRoomCode" class="mp-code-big">-----</b>
+            </div>
+            <button id="mpCopyCode" class="btn" type="button">COPY CODE</button>
+          </div>
+          <p class="dim lobby-tip">Friends open this site, press DIVE WITH FRIENDS and type this code. A lobby holds up to 5 players.</p>
+          <div class="mp-players-head"><span id="mpListHead">DIVERS IN LOBBY</span><span id="mpCount">1 / 5</span></div>
+          <ul id="mpPlayers" class="mp-players"></ul>
+          <p id="mpRoomMsg" class="mp-msg" role="status"></p>
+          <div class="btn-row">
+            <button id="mpStart" class="btn btn-primary" type="button" hidden>START DIVE ▼</button>
+            <button id="mpWait" class="btn" type="button" hidden disabled>WAITING FOR HOST…</button>
+            <button id="mpLeave" class="btn" type="button">LEAVE LOBBY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MODAL ===== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <noscript>
+    <div class="noscript">
+      <h2>JavaScript is off</h2>
+      <p>This game needs JavaScript. Turn it on, then reload the page.</p>
+    </div>
+  </noscript>
+
+  <script src="config.js"></script>
+  <script src="answers.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
